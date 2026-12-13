@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://charlesmorisset.github.io/root-cause/schema/puzzle.schema.json",
+  "title": "Root Cause puzzle",
+  "type": "object",
+  "required": ["id", "title", "summary", "story", "board", "nodes", "edges", "suspects", "rules", "clues"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "title": {"type": "string"},
+    "difficulty": {"type": "string"},
+    "order": {"type": "number"},
+    "summary": {"type": "string"},
+    "story": {"type": "string"},
+    "board": {"type": "object", "required": ["width", "height"], "properties": {"width": {"type": "number"}, "height": {"type": "number"}}},
+    "segments": {"type": "array", "items": {
+      "type": "object", "required": ["id", "label", "rect"],
+      "properties": {"id": {"type": "string"}, "label": {"type": "string"}, "name": {"type": "string"},
+        "rect": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}, "tone": {"enum": [1, 2, 3]}}}},
+    "nodes": {"type": "array", "items": {
+      "type": "object", "required": ["id", "label", "pos"],
+      "properties": {
+        "id": {"type": "string"}, "label": {"type": "string"}, "role": {"type": "string"},
+        "kind": {"enum": ["host", "infra", "target"]}, "segment": {"type": "string"},
+        "services": {"type": "array", "items": {"type": "string"}}, "display": {"type": "string"}, "sub": {"type": "string"},
+        "occupiable": {"type": "boolean"},
+        "pos": {"$ref": "#/$defs/point"}, "w": {"type": "number"}, "h": {"type": "number"}}}},
+    "edges": {"type": "array", "items": {"oneOf": [
+      {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+      {"type": "object", "required": ["from", "to"], "properties": {
+        "from": {"type": "string"}, "to": {"type": "string"}, "style": {"enum": ["data"]},
+        "via": {"type": "array", "items": {"$ref": "#/$defs/point"}},
+        "label": {"type": "string"}, "label_pos": {"$ref": "#/$defs/point"}}}]}},
+    "suspects": {"type": "array", "items": {
+      "type": "object", "required": ["id", "name", "role", "description", "protocol"],
+      "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "role": {"type": "string"},
+        "description": {"type": "string"}, "protocol": {"type": "string"}, "traits": {"type": "object"}}}},
+    "rules": {"type": "object", "required": ["breach"], "properties": {
+      "protocol_match": {"type": "boolean"}, "segment_coverage": {"type": "boolean"},
+      "breach": {"type": "object", "required": ["target"], "properties": {
+        "target": {"type": "string"}, "mode": {"enum": ["only_adjacent", "only_within"]}, "hops": {"type": "integer", "minimum": 1}}}}},
+    "clues": {"type": "array", "items": {
+      "type": "object", "required": ["text", "constraint"],
+      "properties": {"text": {"type": "string"}, "knowledge": {"type": "array", "items": {"type": "string"}},
+        "constraint": {"$ref": "#/$defs/constraint"}}}},
+    "knowledge": {"type": "array", "items": {"type": "string"}},
+    "extra_knowledge": {"type": "object", "additionalProperties": {
+      "type": "object", "required": ["title", "fact", "why"],
+      "properties": {"title": {"type": "string"}, "fact": {"type": "string"}, "why": {"type": "string"}}}},
+    "explanation": {"type": "array", "items": {"type": "object", "required": ["title", "text"],
+      "properties": {"title": {"type": "string"}, "text": {"type": "string"}, "knowledge": {"type": "array", "items": {"type": "string"}}}}},
+    "verdict": {"type": "string"},
+    "teaching": {"type": "object", "properties": {
+      "objectives": {"type": "array", "items": {"type": "string"}},
+      "running": {"type": "array", "items": {"type": "string"}},
+      "questions": {"type": "array", "items": {"type": "string"}}}},
+    "solution": {"type": "object"}
+  },
+  "$defs": {
+    "point": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "where": {"type": "object", "minProperties": 1, "maxProperties": 1, "properties": {
+      "node": {"type": "string"}, "nodes": {"type": "array", "items": {"type": "string"}},
+      "segment": {"type": "string"}, "service": {"type": "string"}, "adjacent_to": {"type": "string"},
+      "kind": {"enum": ["host", "infra", "target"]},
+      "not": {"$ref": "#/$defs/where"},
+      "all": {"type": "array", "items": {"$ref": "#/$defs/where"}},
+      "any": {"type": "array", "items": {"$ref": "#/$defs/where"}}}, "additionalProperties": false},
+    "constraint": {"type": "object", "required": ["type"], "properties": {
+      "type": {"enum": ["occupied", "on", "not_on", "requires_trait", "same_segment", "different_segment",
+                        "distance", "adjacent", "not_adjacent", "not", "all", "any"]},
+      "where": {"$ref": "#/$defs/where"},
+      "suspect": {"type": "string"},
+      "suspects": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+      "exactly": {"type": "integer"}, "min": {"type": "integer"}, "max": {"type": "integer"},
+      "trait": {"type": "string"}, "value": {},
+      "op": {"enum": ["eq", "le", "lt", "ge", "gt"]}, "hops": {"type": "integer"},
+      "constraint": {"$ref": "#/$defs/constraint"},
+      "constraints": {"type": "array", "items": {"$ref": "#/$defs/constraint"}}}}
+  }
+}

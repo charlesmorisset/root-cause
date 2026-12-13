@@ -1,0 +1,17 @@
+{
+  "name": "root-cause",
+  "version": "0.2.0",
+  "description": "Logic puzzles for learning cyber-security: place the suspects, read the clues, find the root cause of the breach.",
+  "type": "module",
+  "main": "lib/root-cause.js",
+  "exports": "./lib/root-cause.js",
+  "bin": { "root-cause": "bin/root-cause.js" },
+  "scripts": {
+    "test": "node --test",
+    "validate": "node bin/root-cause.js validate",
+    "build": "node bin/root-cause.js build --out _site",
+    "serve": "node bin/root-cause.js serve"
+  },
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "https://github.com/charlesmorisset/root-cause.git" }
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle lab · Root Cause</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:18px}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;min-height:560px;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--ink);background:var(--panel);color:var(--ink)}
+.out{background:var(--panel);border-radius:12px;padding:16px 18px;min-height:200px}
+.out h3{margin-top:14px}.out h3:first-child{margin-top:0}
+.bad{color:var(--brick);font-weight:500}.good{font-weight:700}
+.out li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<nav class="scroll" aria-label="Sections"><a href="./">All puzzles</a></nav>
+<h1>Puzzle lab</h1>
+<p class="lede">Load a puzzle or paste your own JSON, then solve it. The solver runs in your browser. It checks the puzzle is well-formed, counts its solutions, and shows which clues are actually needed. Nothing you type leaves this page.</p>
+<div class="ctl" style="margin:0">
+<label for="pick" class="meta" style="align-self:center">Start from</label>
+<select id="pick"><option value="">Loading…</option></select>
+<button id="bSolve">Solve</button>
+<button id="bFormat">Tidy JSON</button>
+</div>
+<div class="lab">
+<div><label for="src" class="meta">Puzzle JSON</label><textarea id="src" spellcheck="false"></textarea></div>
+<div class="out" id="out" role="status"><p class="meta">Results appear here.</p></div>
+</div>
+</div></section>
+<footer class="band foot"><div class="wrap">The format is described in <a href="https://github.com/charlesmorisset/root-cause/blob/main/docs/FORMAT.md">docs/FORMAT.md</a>. When a puzzle works, add it to the repository's <code>puzzles/</code> folder.</div></footer>
+<script type="module" src="lab.js"></script>
+</body>
+</html>

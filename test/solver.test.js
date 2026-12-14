@@ -1,17 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { Solver, validate, resolve } from '../lib/root-cause.js';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { Solver, validate, resolve } from '../lib/index.js';
+import { ROOT, library, catalog, puzzleFiles, readPuzzle } from '../lib/files.js';
 
-const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
-const protocols = read('../data/protocols.json');
-const knowledge = read('../data/knowledge.json');
-const puzzle = name => read(`../puzzles/${name}.json`);
-const all = readdirSync(new URL('../puzzles/', import.meta.url)).filter(f => f.endsWith('.json'));
+const [protocols, knowledge] = library();
+const puzzle = name => readPuzzle(join(ROOT, 'puzzles', `${name}.js`));
+const all = puzzleFiles().map(f => f.slice('puzzles/'.length));
 
 test('every puzzle is valid, unique, and needs every clue', () => {
   for (const f of all) {
-    const p = read(`../puzzles/${f}`);
+    const p = readPuzzle(join(ROOT, 'puzzles', f));
     assert.deepEqual(validate(p, protocols, knowledge), [], f);
     const a = new Solver(p, protocols).analyze();
     assert.ok(a.unique, `${f}: ${a.solutions.length} solutions`);
@@ -65,4 +65,15 @@ test('resolve adds solution, cards and port labels', () => {
   assert.equal(r.solution.culprit, 'alice');
   assert.equal(r.knowledge_cards[0].num, 'K1');
   assert.equal(r.nodes.find(n => n.id === 'web').display, '443 · 22');
+});
+
+test('every puzzle is in the catalog and has a page that loads it', () => {
+  const ids = all.map(f => f.replace(/\.js$/, ''));
+  assert.deepEqual([...catalog()].sort(), [...ids].sort());
+  for (const id of ids) {
+    assert.equal(puzzle(id).id, id, `${id}.js: id should match the file name`);
+    const page = join(ROOT, 'puzzles', `${id}.html`);
+    assert.ok(existsSync(page), `missing puzzles/${id}.html`);
+    assert.ok(readFileSync(page, 'utf8').includes(`<script src="${id}.js"></script>`), `${id}.html doesn't load ${id}.js`);
+  }
 });

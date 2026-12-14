@@ -1,5 +1,4 @@
-{
-  "$schema": "../schema/puzzle.schema.json",
+RootCause.puzzle({
   "id": "friday-ransomware",
   "title": "Who let the ransomware in?",
   "difficulty": "beginner",
@@ -387,4 +386,4 @@
       "What should replace Dev's Telnet session?"
     ]
   }
-}
+});

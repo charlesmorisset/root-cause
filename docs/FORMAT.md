@@ -1,12 +1,12 @@
 # Puzzle format
 
-Each puzzle is one JSON file in `puzzles/`. The node and segment vocabulary below talks about networks, but nothing in the solver is network-specific: a node can be a substation, a PLC, a cloud service or a person's phone, and a segment any zone of a larger system. The file name should match its `id`.
+Each puzzle is one file in `puzzles/`, `<id>.js`, holding a single call: `RootCause.puzzle({ ... })`. Inside the call is a JSON object (JavaScript comments are allowed too). Because it is a script rather than a `.json` file, browsers can load it from a page opened straight from disk. Each puzzle also has a page, `<id>.html`, and its id is listed in `puzzles/catalog.js`. The node and segment vocabulary below talks about networks, but nothing in the solver is network-specific: a node can be a substation, a PLC, a cloud service or a person's phone, and a segment any zone of a larger system. The file name should match its `id`.
 Shared facts live in `data/`:
 
-- `data/protocols.json` maps a protocol id (`ssh`, `rdp`, `smb`…) to its name, port and transport, plus the knowledge card that explains it.
-- `data/knowledge.json` holds the knowledge cards (`title`, `fact`, `why`). Puzzles refer to cards by id, so a fact is written once and reused everywhere.
+- `data/protocols.js` maps a protocol id (`ssh`, `rdp`, `smb`…) to its name, port and transport, plus the knowledge card that explains it.
+- `data/knowledge.js` holds the knowledge cards (`title`, `fact`, `why`). Puzzles refer to cards by id, so a fact is written once and reused everywhere.
 
-Add `"$schema": "../schema/puzzle.schema.json"` at the top of a puzzle to get autocompletion in VS Code and similar editors.
+`schema/puzzle.schema.json` describes the puzzle object as a JSON Schema. The puzzle lab shows a puzzle as plain JSON, which you can paste back between `RootCause.puzzle(` and `);`.
 
 ## Top level
 
@@ -24,11 +24,11 @@ Add `"$schema": "../schema/puzzle.schema.json"` at the top of a puzzle to get au
 | `rules` | yes | Which standard rules apply. |
 | `clues` | yes | Clue text plus a machine-checkable constraint. |
 | `knowledge` | no | Ordered list of card ids to show (numbered K1, K2…). If you leave it out, it's built from the clues and the suspects' protocols. |
-| `extra_knowledge` | no | Cards that only this puzzle needs, in the same shape as `data/knowledge.json`. |
+| `extra_knowledge` | no | Cards that only this puzzle needs, in the same shape as `data/knowledge.js`. |
 | `explanation` | no | Answer-key steps: `{ "title", "text", "knowledge": [ids] }`. |
 | `verdict` | no | One-line answer shown at the end of the answer key. |
 | `teaching` | no | `{ "objectives": [], "running": [], "questions": [] }`. |
-| `solution` | generated | Written by `root-cause solve --write` and by the site build. Don't edit it by hand. |
+| `solution` | generated | Optional. Written by `root-cause solve --write` (the player works it out itself). Don't edit it by hand. |
 
 ## Segments
 
@@ -46,7 +46,7 @@ Add `"$schema": "../schema/puzzle.schema.json"` at the top of a puzzle to get au
 ```
 
 - `kind` is `host` (default; suspects can stand here), `infra` (internet, firewall, switch: never occupied) or `target` (the breached asset: never occupied).
-- `services` are protocol ids from `data/protocols.json`. The board shows their ports automatically. To show something else, set `display`, for example `"802.11 · WPA2"`.
+- `services` are protocol ids from `data/protocols.js`. The board shows their ports automatically. To show something else, set `display`, for example `"802.11 · WPA2"`.
 - `role` is the hidden truth, shown only in the answer key.
 - `pos` is the centre of the box. `w` and `h` are optional sizes.
 - `occupiable` overrides the default from `kind`.

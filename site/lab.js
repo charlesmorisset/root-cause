@@ -1,15 +1,16 @@
-import { Solver, validate } from './root-cause.js';
+// Puzzle lab. A plain script (not a module), so it works from file:// too.
+(async () => {
+const { Solver, validate } = RootCause;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const getJSON = url => fetch(url).then(r => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); });
 const out = $('out'), src = $('src'), pick = $('pick');
 const DRAFT = 'rootcause:lab-draft';
 const save = () => { try { localStorage.setItem(DRAFT, src.value); } catch {} };
 
-const [protocols, knowledge, index] = await Promise.all([
-  getJSON('data/protocols.json'), getJSON('data/knowledge.json'), getJSON('puzzles/index.json'),
-]);
+const { protocols, knowledge } = RootCause;
+await RootCause.loadCatalog('puzzles/');
+const index = Object.values(RootCause.puzzles).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 
 pick.innerHTML = '<option value="">Your draft</option>' + index.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join('');
 let draft = null;
@@ -19,7 +20,7 @@ else { pick.value = index[0]?.id ?? ''; await load(pick.value); }
 
 async function load(id) {
   if (!id) return;
-  const p = await getJSON(`source/${encodeURIComponent(id)}.json`);
+  const p = RootCause.puzzles[id];
   src.value = JSON.stringify(p, null, 2);
   save();
 }
@@ -63,3 +64,4 @@ function solve() {
   }).join('');
   show(`${head}<p class="meta">Solved in ${ms} ms.</p>${sols}<h3>Clues</h3><ol>${clues}</ol>`);
 }
+})();

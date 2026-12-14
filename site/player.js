@@ -1,48 +1,25 @@
-import { Solver } from './root-cause.js';
-
+// Puzzle page player. Each puzzles/<id>.html loads the library, the shared data,
+// its puzzle (which registers itself with RootCause.puzzle) and then this script.
 {
+const { Solver, resolve } = RootCause;
 const app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NS = 'http://www.w3.org/2000/svg';
 const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
-const cache = {};
-const getJSON = async url => cache[url] ??= fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
 
-async function route() {
-  const id = decodeURIComponent(location.hash.slice(1));
-  try {
-    if (id) await showPuzzle(id); else await showList();
-  } catch (e) {
-    app.innerHTML = `<section class="band"><div class="wrap"><h1>Couldn't load that</h1><p class="lede">${esc(e.message)}</p><p><a href="#">Back to all puzzles</a></p></div></section>`;
-  }
-  window.scrollTo(0, 0);
-}
-
-async function showList() {
-  const list = await getJSON('puzzles/index.json');
-  document.title = 'Root Cause';
-  app.innerHTML = `<section class="band"><div class="wrap">
-    <h1>Root Cause</h1>
-    <p class="lede">Logic puzzles for learning cyber-security. Each one is a breach investigation: place the suspects on the system, use real security knowledge to read the clues, and find who was positioned to cause it.</p>
-    <div class="plist">${list.map(p => `<a class="pcard" href="#${esc(p.id)}">
-      <span class="tag">${esc(p.difficulty)}</span><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
-      <span class="meta">${p.suspects} suspects · ${p.clues} clues</span></a>`).join('')}</div>
-  </div></section>`;
-}
-
-async function showPuzzle(id) {
-  const P = await getJSON(`puzzles/${encodeURIComponent(id)}.json`);
+function showPuzzle(P) {
+  const id = P.id;
   document.title = P.title + ' · Root Cause';
   const nodes = Object.fromEntries(P.nodes.map(n => [n.id, n]));
   const kn = Object.fromEntries(P.knowledge_cards.map(k => [k.id, k.num]));
-  const kchips = ids => (ids || []).filter(k => kn[k]).map(k => `<a class="k" href="#${esc(id)}" data-k="${esc(kn[k])}">${esc(kn[k])}</a>`).join('');
+  const kchips = ids => (ids || []).filter(k => kn[k]).map(k => `<a class="k" href="#${esc(kn[k])}" data-k="${esc(kn[k])}">${esc(kn[k])}</a>`).join('');
   const segs = P.segments || [];
   const sol = P.solution.placement;
   const hasSeg = segs.length > 0;
 
   app.innerHTML = `
   <section class="band"><div class="wrap">
-    <nav class="scroll" aria-label="Sections"><a href="#">All puzzles</a><a href="#${esc(id)}" data-go="rules">Rules and clues</a><a href="#${esc(id)}" data-go="knowledge">Knowledge cards</a><a href="#${esc(id)}" data-go="key">Answer key</a>${P.teaching ? `<a href="#${esc(id)}" data-go="notes">Teaching notes</a>` : ''}</nav>
+    <nav class="scroll" aria-label="Sections"><a href="../index.html">All puzzles</a><a href="#rules" data-go="rules">Rules and clues</a><a href="#knowledge" data-go="knowledge">Knowledge cards</a><a href="#key" data-go="key">Answer key</a>${P.teaching ? `<a href="#notes" data-go="notes">Teaching notes</a>` : ''}</nav>
     <h1>${esc(P.title)}</h1><p class="lede">${esc(P.story)}</p>
     <div class="game">
       <div class="board"><svg id="svg" viewBox="0 0 ${P.board.width} ${P.board.height}" role="img" aria-label="Network map"></svg></div>
@@ -179,6 +156,11 @@ async function showPuzzle(id) {
   draw();
 }
 
-window.addEventListener('hashchange', route);
-route();
+try {
+  const raw = Object.values(RootCause.puzzles)[0];
+  if (!raw) throw new Error("This page didn't load a puzzle.");
+  showPuzzle(resolve(raw, RootCause.protocols, RootCause.knowledge));
+} catch (e) {
+  app.innerHTML = `<section class="band"><div class="wrap"><h1>Couldn't load this puzzle</h1><p class="lede">${esc(e.message)}</p><p><a href="../index.html">Back to all puzzles</a></p></div></section>`;
+}
 }

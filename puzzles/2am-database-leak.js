@@ -1,5 +1,4 @@
-{
-  "$schema": "../schema/puzzle.schema.json",
+RootCause.puzzle({
   "id": "2am-database-leak",
   "title": "The 2 a.m. database leak",
   "difficulty": "intermediate",
@@ -616,4 +615,4 @@
       "Bob's account has no MFA but can reach the domain controller over RDP. How serious is that?"
     ]
   }
-}
+});

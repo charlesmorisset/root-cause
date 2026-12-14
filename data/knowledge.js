@@ -1,4 +1,4 @@
-{
+RootCause.data('knowledge', {
   "port-ssh": {
     "title": "SSH uses TCP 22",
     "fact": "Secure Shell gives an encrypted remote command line. It is the standard way to administer Linux and network devices.",
@@ -64,4 +64,4 @@
     "fact": "TCP 9100 (often called JetDirect or raw printing) sends print jobs straight to a network printer.",
     "why": "Printers are networked computers too, and are often forgotten in patching."
   }
-}
+});

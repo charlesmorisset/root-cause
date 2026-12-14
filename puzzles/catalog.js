@@ -2,4 +2,6 @@
 RootCause.data('catalog', [
   '2am-database-leak',
   'friday-ransomware',
+  'bank-details',
+  'corrupted-mission-plan',
 ]);

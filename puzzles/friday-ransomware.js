@@ -353,14 +353,14 @@ RootCause.puzzle({
       ]
     },
     {
-      "title": "Clue 1",
+      "title": "What we know about Ana",
       "text": "Ana needs port 22: Host 1 or Host 4. Host 4 also offers RDP (3389), so Ana is on Host 1.",
       "knowledge": [
         "port-rdp"
       ]
     },
     {
-      "title": "Clue 2",
+      "title": "What we know about Cleo",
       "text": "Cleo needs 443: Host 3 or Host 6. Only Host 6 also has port 80 open, so Cleo is on Host 6.",
       "knowledge": [
         "port-http"

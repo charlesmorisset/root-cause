@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { Solver, validate, resolve } from '../lib/index.js';
+import { Solver, validate, resolve, canAccess } from '../lib/index.js';
 import { ROOT, library, catalog, puzzleFiles, readPuzzle } from '../lib/files.js';
 
 const [protocols, knowledge] = library();
@@ -20,7 +20,7 @@ test('every puzzle is valid, unique, and needs every clue', () => {
 });
 
 test('known answers', () => {
-  for (const [name, culprit] of [['2am-database-leak', 'alice'], ['friday-ransomware', 'ben']]) {
+  for (const [name, culprit] of [['2am-database-leak', 'alice'], ['friday-ransomware', 'ben'], ['bank-details', 'sam'], ['corrupted-mission-plan', 'eli']]) {
     const s = new Solver(puzzle(name), protocols);
     const { solutions } = s.solve();
     assert.deepEqual(s.breachSuspects(solutions[0]), [culprit]);
@@ -76,4 +76,34 @@ test('every puzzle is in the catalog and has a page that loads it', () => {
     assert.ok(existsSync(page), `missing puzzles/${id}.html`);
     assert.ok(readFileSync(page, 'utf8').includes(`<script src="${id}.js"></script>`), `${id}.html doesn't load ${id}.js`);
   }
+});
+
+test('unix access: only the first matching class of permissions applies', () => {
+  const unix = { model: 'unix' };
+  const node = { acl: { owner: 'tom', group: 'finance', mode: 'r--rw-r--' } };
+  const who = (user, groups, action) => ({ account: { user, groups }, action });
+  assert.equal(canAccess(unix, node, who('tom', ['finance'], 'write')), false, 'owner bits r-- win over the group');
+  assert.equal(canAccess(unix, node, who('tom', ['finance'], 'read')), true);
+  assert.equal(canAccess(unix, node, who('priya', ['finance'], 'write')), true, 'group bits rw-');
+  assert.equal(canAccess(unix, node, who('sam', [], 'write')), false, 'others r--');
+  assert.equal(canAccess(unix, node, who('sam', [], 'read')), true);
+});
+
+test('mls access: no read up, no write down, categories', () => {
+  const mls = { model: 'mls', levels: ['u', 'c', 's', 'ts'] };
+  const obj = { classification: { level: 's', categories: ['ops'] } };
+  const who = (level, categories, action) => ({ clearance: { level, categories }, action });
+  assert.equal(canAccess(mls, obj, who('ts', ['ops'], 'read')), true);
+  assert.equal(canAccess(mls, obj, who('ts', [], 'read')), false, 'missing category');
+  assert.equal(canAccess(mls, obj, who('c', ['ops'], 'read')), false, 'read up');
+  assert.equal(canAccess(mls, obj, who('ts', ['ops'], 'write')), false, 'write down');
+  assert.equal(canAccess(mls, obj, who('u', [], 'write')), true, 'write up is allowed');
+  assert.equal(canAccess(mls, obj, who('s', ['ops', 'crypto'], 'write')), false, 'write down in categories');
+});
+
+test('puzzles without ports need no protocol', () => {
+  const p = puzzle('bank-details');
+  assert.deepEqual(validate(p, protocols, knowledge), []);
+  p.rules.protocol_match = true;
+  assert.ok(validate(p, protocols, knowledge).some(e => e.includes('needs a \'protocol\'')));
 });

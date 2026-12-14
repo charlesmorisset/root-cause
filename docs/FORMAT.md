@@ -27,6 +27,7 @@ Shared facts live in `data/`:
 | `extra_knowledge` | no | Cards that only this puzzle needs, in the same shape as `data/knowledge.js`. |
 | `explanation` | no | Answer-key steps: `{ "title", "text", "knowledge": [ids] }`. |
 | `verdict` | no | One-line answer shown at the end of the answer key. |
+| `terms` | no | What the board's places are called, for example `{ "host": "file", "hosts": "files", "map": "Map of files" }`. Defaults: `file` for the Unix access model, `system` for the MLS model, `host` otherwise. |
 | `teaching` | no | `{ "objectives": [], "running": [], "questions": [] }`. |
 | `solution` | generated | Optional. Written by `root-cause solve --write` (the player works it out itself). Don't edit it by hand. |
 
@@ -83,12 +84,35 @@ Describe the protocol indirectly in `description`, so players need to know the f
 }
 ```
 
-- `protocol_match`: a suspect can only stand on a host whose `services` include their `protocol`.
+- `protocol_match`: a suspect can only stand on a host whose `services` include their `protocol`. Set it to `false` for puzzles that aren't about ports; suspects then need no `protocol`.
+- `access` (optional): an access-control rule, described below.
 - `segment_coverage`: every segment holds at least one suspect.
 - `breach.mode`:
   - `only_adjacent`: exactly one suspect is on a node directly linked to the target, and that suspect is the culprit.
   - `only_within`: the same, but within `hops` links.
 - One suspect per host always applies.
+
+## Access control
+
+Puzzles about access control set `rules.access` and give every suspect an `action`, `"read"` or `"write"`: what they were doing on the host they stand on. A suspect can only stand where the model lets them do that. The board shows each host's permissions or label automatically, and each suspect's card shows their action and account or clearance.
+
+**Unix permissions** (`"access": { "model": "unix" }`):
+
+```json
+{ "id": "bank", "label": "bank-details.csv", "acl": { "owner": "tom", "group": "payroll", "mode": "rw-rw-rw-" }, "pos": [560, 195] }
+{ "id": "sam", "name": "Sam", "role": "Intern", "description": "…", "action": "write", "account": { "user": "sam", "groups": ["interns"] } }
+```
+
+The owner gets the first three characters of `mode`, otherwise a member of `group` gets the middle three, otherwise everyone else gets the last three. Only that one set is checked, as in Unix. Read needs `r`, write needs `w`.
+
+**Multi-level security, Bell-LaPadula** (`"access": { "model": "mls", "levels": ["unclassified", "confidential", "secret", "top-secret"] }`, lowest level first):
+
+```json
+{ "id": "intel", "label": "Intel reports", "classification": { "level": "secret", "categories": ["ops"] }, "pos": [120, 310] }
+{ "id": "ben", "name": "Ben", "role": "Analyst", "description": "…", "action": "read", "clearance": { "level": "secret", "categories": ["ops"] } }
+```
+
+A label dominates another when its level is at least as high and it has all of the other's categories. Reading needs the clearance to dominate the classification (no read up). Writing needs the classification to dominate the clearance (no write down).
 
 ## Clues and constraints
 
@@ -99,6 +123,8 @@ Describe the protocol indirectly in `description`, so players need to know the f
 ```
 
 `text` is what players read. `constraint` is what the solver checks. Keep them saying the same thing.
+
+Players see each clue where it belongs. A clue about one suspect (an `on` or `not_on` constraint) appears on that suspect's card, under "What we know". Every other clue appears in an "Additional intelligence" box under the suspects, numbered from 1. Set `"about": "<suspect id>"` on a clue to put it on a particular card, or `"about": null` to put it in the box. Refer to clues the same way in the `explanation`, for example "What we know about Jo" or "Intelligence item 1".
 
 ### Constraint types
 

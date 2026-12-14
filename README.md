@@ -4,7 +4,7 @@ Logic puzzles for learning cyber-security, in the spirit of Murdoku.
 
 Every puzzle is a breach investigation. A system has been compromised, by an attacker or by someone's mistake, and a handful of people were working on it at the time. Place each suspect on the system map and use the clues to work out who was positioned to cause the breach. The clues can only be cracked with real security knowledge: which port belongs to which protocol, what a DMZ or bastion host is, what MFA means. Every puzzle lists those facts as **knowledge cards**, so it doubles as teaching material.
 
-Today's puzzles are set on IT networks. The format and solver don't assume a network, so larger systems such as a smart grid, an industrial plant or a cloud platform work just as well.
+Most puzzles are set on IT networks and turn on ports and protocols; others are about access control (Unix file permissions, the Bell-LaPadula model). The format and solver don't assume a network, so larger systems such as a smart grid, an industrial plant or a cloud platform work just as well.
 
 **Play online:** https://charlesmorisset.github.io/root-cause/
 
@@ -14,11 +14,13 @@ Today's puzzles are set on IT networks. The format and solver don't assume a net
 |---|---|---|---|
 | [Who let the ransomware in?](https://charlesmorisset.github.io/root-cause/puzzles/friday-ransomware.html) | beginner | 4 | 2 |
 | [The 2 a.m. database leak](https://charlesmorisset.github.io/root-cause/puzzles/2am-database-leak.html) | intermediate | 6 | 5 |
+| [Who changed the bank details?](https://charlesmorisset.github.io/root-cause/puzzles/bank-details.html) | beginner | 4 | 2 |
+| [The corrupted mission plan](https://charlesmorisset.github.io/root-cause/puzzles/corrupted-mission-plan.html) | intermediate | 6 | 5 |
 
 ## How the puzzles work
 
 1. **One person per host.**
-2. **Port match:** a suspect can only work on a host with an open port for their protocol.
+2. **Port match** or **access control:** a suspect can only work on a host with an open port for their protocol, or, in access-control puzzles, a host whose permissions or security label allow what they were doing.
 3. **Coverage** (optional): every segment of the system holds at least one suspect.
 4. **Breach rule:** the culprit is the only suspect on a host directly linked to the breached asset.
 5. **Clues** narrow it down to a single answer.

@@ -23,6 +23,8 @@
         "id": {"type": "string"}, "label": {"type": "string"}, "role": {"type": "string"},
         "kind": {"enum": ["host", "infra", "target"]}, "segment": {"type": "string"},
         "services": {"type": "array", "items": {"type": "string"}}, "display": {"type": "string"}, "sub": {"type": "string"},
+        "acl": {"type": "object", "required": ["owner", "group", "mode"], "properties": {"owner": {"type": "string"}, "group": {"type": "string"}, "mode": {"type": "string", "pattern": "^[r-][w-][x-][r-][w-][x-][r-][w-][x-]$"}}},
+        "classification": {"$ref": "#/$defs/securityLabel"},
         "occupiable": {"type": "boolean"},
         "pos": {"$ref": "#/$defs/point"}, "w": {"type": "number"}, "h": {"type": "number"}}}},
     "edges": {"type": "array", "items": {"oneOf": [
@@ -31,17 +33,23 @@
         "from": {"type": "string"}, "to": {"type": "string"}, "style": {"enum": ["data"]},
         "via": {"type": "array", "items": {"$ref": "#/$defs/point"}},
         "label": {"type": "string"}, "label_pos": {"$ref": "#/$defs/point"}}}]}},
+    "terms": {"type": "object", "properties": {"host": {"type": "string"}, "hosts": {"type": "string"}, "map": {"type": "string"}}},
     "suspects": {"type": "array", "items": {
-      "type": "object", "required": ["id", "name", "role", "description", "protocol"],
+      "type": "object", "required": ["id", "name", "role", "description"],
       "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "role": {"type": "string"},
-        "description": {"type": "string"}, "protocol": {"type": "string"}, "traits": {"type": "object"}}}},
+        "description": {"type": "string"}, "protocol": {"type": "string"}, "traits": {"type": "object"},
+        "action": {"enum": ["read", "write"]},
+        "account": {"type": "object", "required": ["user"], "properties": {"user": {"type": "string"}, "groups": {"type": "array", "items": {"type": "string"}}}},
+        "clearance": {"$ref": "#/$defs/securityLabel"}}}},
     "rules": {"type": "object", "required": ["breach"], "properties": {
       "protocol_match": {"type": "boolean"}, "segment_coverage": {"type": "boolean"},
+      "access": {"type": "object", "required": ["model"], "properties": {
+        "model": {"enum": ["unix", "mls"]}, "levels": {"type": "array", "items": {"type": "string"}}}},
       "breach": {"type": "object", "required": ["target"], "properties": {
         "target": {"type": "string"}, "mode": {"enum": ["only_adjacent", "only_within"]}, "hops": {"type": "integer", "minimum": 1}}}}},
     "clues": {"type": "array", "items": {
       "type": "object", "required": ["text", "constraint"],
-      "properties": {"text": {"type": "string"}, "knowledge": {"type": "array", "items": {"type": "string"}},
+      "properties": {"text": {"type": "string"}, "about": {"type": ["string", "null"]}, "knowledge": {"type": "array", "items": {"type": "string"}},
         "constraint": {"$ref": "#/$defs/constraint"}}}},
     "knowledge": {"type": "array", "items": {"type": "string"}},
     "extra_knowledge": {"type": "object", "additionalProperties": {
@@ -58,6 +66,7 @@
   },
   "$defs": {
     "point": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "securityLabel": {"type": "object", "required": ["level"], "properties": {"level": {"type": "string"}, "categories": {"type": "array", "items": {"type": "string"}}}},
     "where": {"type": "object", "minProperties": 1, "maxProperties": 1, "properties": {
       "node": {"type": "string"}, "nodes": {"type": "array", "items": {"type": "string"}},
       "segment": {"type": "string"}, "service": {"type": "string"}, "adjacent_to": {"type": "string"},

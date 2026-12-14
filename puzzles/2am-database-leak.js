@@ -551,7 +551,7 @@ RootCause.puzzle({
       ]
     },
     {
-      "title": "Clue 1",
+      "title": "Intelligence item 1",
       "text": "Someone must be on the VPN gateway. Of its ports, only 443 matches a suspect's protocol, and only Dana uses HTTPS, so Dana is on Host G.",
       "knowledge": [
         "ipsec-vpn",
@@ -559,7 +559,7 @@ RootCause.puzzle({
       ]
     },
     {
-      "title": "Clue 2",
+      "title": "What we know about Farid",
       "text": "Farid needs SMB (445): Hosts B, I or C. Hosts B and I also offer RDP (3389), so Farid is on Host C, the file server.",
       "knowledge": [
         "port-rdp",
@@ -567,14 +567,14 @@ RootCause.puzzle({
       ]
     },
     {
-      "title": "Clue 3",
+      "title": "What we know about Bob",
       "text": "Kerberos tickets come from the domain controller (Host I), which is in Segment 3. Bob uses RDP, so his Segment 3 options are Host E or Host I.",
       "knowledge": [
         "domain-controller"
       ]
     },
     {
-      "title": "Clue 4",
+      "title": "Intelligence item 2",
       "text": "Host E is the bastion and Bob has no MFA, so Bob is on Host I.",
       "knowledge": [
         "bastion-host",
@@ -582,7 +582,7 @@ RootCause.puzzle({
       ]
     },
     {
-      "title": "Clue 5",
+      "title": "What we know about Alice",
       "text": "Alice uses SSH: Hosts D, H or E. Host D is in the DMZ, so she's on Host H or Host E.",
       "knowledge": [
         "dmz"
